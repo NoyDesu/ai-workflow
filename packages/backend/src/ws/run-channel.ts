@@ -1,16 +1,22 @@
 import type { WSMessage } from '@p1/shared';
-import type { WebSocket } from 'ws';
 
-const channels = new Map<string, Set<WebSocket>>();
+interface WsSocket {
+  readyState: number;
+  OPEN: number;
+  send(data: string): void;
+  on(event: string, handler: (...args: unknown[]) => void): void;
+}
 
-export function subscribe(runId: string, socket: WebSocket): void {
+const channels = new Map<string, Set<WsSocket>>();
+
+export function subscribe(runId: string, socket: WsSocket): void {
   if (!channels.has(runId)) {
     channels.set(runId, new Set());
   }
   channels.get(runId)!.add(socket);
 }
 
-export function unsubscribe(runId: string, socket: WebSocket): void {
+export function unsubscribe(runId: string, socket: WsSocket): void {
   const sockets = channels.get(runId);
   if (sockets) {
     sockets.delete(socket);

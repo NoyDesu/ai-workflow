@@ -5,7 +5,6 @@ import type {
   WorkflowSummary,
   Run,
   RunSummary,
-  RunStatus,
 } from './workflow.js';
 import type { NodeDefinition } from './nodes.js';
 import type { ChatMessage } from './llm.js';
@@ -84,8 +83,9 @@ export interface LLMTestRequest {
 
 export interface LLMTestResponse {
   ok: boolean;
-  model: string;
-  content: string;
+  model?: string;
+  content?: string;
+  error?: string;
 }
 
 // Health

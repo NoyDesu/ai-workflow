@@ -1,4 +1,5 @@
 import type { NodeRunner, NodeDefinition, NodeExecutionContext, NodeOutput, ValidationResult, JSONSchema } from '@p1/shared';
+import { validateUrl } from '../lib/url-guard.js';
 
 const definition: NodeDefinition = {
   type: 'webhook',
@@ -49,9 +50,10 @@ async function execute(ctx: NodeExecutionContext): Promise<NodeOutput> {
     }
   }
 
-  ctx.log('info', `Webhook ${method} ${url}`);
+  const safeUrl = validateUrl(url);
+  ctx.log('info', `Webhook ${method} ${safeUrl}`);
 
-  const res = await fetch(url, {
+  const res = await fetch(safeUrl, {
     method,
     headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(payload),

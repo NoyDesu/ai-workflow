@@ -1,5 +1,6 @@
 import type { NodeRunner, NodeDefinition, NodeExecutionContext, NodeOutput, ValidationResult, JSONSchema } from '@p1/shared';
 import Handlebars from 'handlebars';
+import { validateUrl } from '../lib/url-guard.js';
 
 const definition: NodeDefinition = {
   type: 'http_request',
@@ -57,7 +58,8 @@ async function execute(ctx: NodeExecutionContext): Promise<NodeOutput> {
     fetchHeaders['Content-Type'] = 'application/json';
   }
 
-  const res = await fetch(url, { method, headers: fetchHeaders, body });
+  const safeUrl = validateUrl(url);
+  const res = await fetch(safeUrl, { method, headers: fetchHeaders, body });
   const resBody = await res.text();
   let data: unknown = resBody;
   try {

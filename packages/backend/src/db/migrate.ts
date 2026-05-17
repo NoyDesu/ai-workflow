@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS workflows (
   globals TEXT NOT NULL DEFAULT '{}',
   error_strategy TEXT DEFAULT 'stop',
   concurrency_limit INTEGER DEFAULT 1,
+  trigger_config TEXT DEFAULT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );

@@ -1,5 +1,5 @@
 export const config = {
-  port: parseInt(process.env.PORT || '3001', 10),
+  port: (() => { const p = parseInt(process.env.PORT || '', 10); return isNaN(p) ? 3001 : p; })(),
   dbPath: process.env.DB_PATH || './data/workflow.db',
   openaiApiKey: process.env.OPENAI_API_KEY || '',
   deepseekApiKey: process.env.DEEPSEEK_API_KEY || '',

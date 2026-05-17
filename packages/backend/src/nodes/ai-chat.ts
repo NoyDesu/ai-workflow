@@ -49,7 +49,7 @@ function validate(
 
 async function execute(ctx: NodeExecutionContext): Promise<NodeOutput> {
   if (!ctx.llm) {
-    throw new Error('LLM client not available. Configure an OpenAI API key.');
+    throw new Error('LLM client not available. Configure a DeepSeek or OpenAI API key in Settings.');
   }
 
   const config = ctx.input as Record<string, unknown>;

@@ -54,11 +54,17 @@ export async function workflowRoutes(app: FastifyInstance): Promise<void> {
       nodes: Workflow['nodes'];
       edges: Workflow['edges'];
       globals?: Record<string, unknown>;
+      errorStrategy?: Workflow['errorStrategy'];
+      concurrencyLimit?: number;
+      triggerConfig?: Workflow['triggerConfig'];
     };
   }>('/api/workflows', async (req, reply) => {
     const db = getDb();
     const id = req.body.id || crypto.randomUUID();
     const now = new Date().toISOString();
+    const triggerConfig = req.body.triggerConfig
+      ? JSON.stringify(req.body.triggerConfig)
+      : null;
 
     const existing = db
       .prepare('SELECT id FROM workflows WHERE id = ?')
@@ -67,20 +73,25 @@ export async function workflowRoutes(app: FastifyInstance): Promise<void> {
     if (existing) {
       db.prepare(
         `UPDATE workflows SET name = ?, description = ?, nodes = ?, edges = ?,
-         globals = ?, updated_at = ? WHERE id = ?`,
+         globals = ?, error_strategy = ?, concurrency_limit = ?,
+         trigger_config = ?, updated_at = ? WHERE id = ?`,
       ).run(
         req.body.name,
         req.body.description ?? '',
         JSON.stringify(req.body.nodes),
         JSON.stringify(req.body.edges),
         JSON.stringify(req.body.globals ?? {}),
+        req.body.errorStrategy ?? 'stop',
+        req.body.concurrencyLimit ?? 1,
+        triggerConfig,
         now,
         id,
       );
     } else {
       db.prepare(
-        `INSERT INTO workflows (id, name, description, nodes, edges, globals, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO workflows (id, name, description, nodes, edges, globals,
+         error_strategy, concurrency_limit, trigger_config, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).run(
         id,
         req.body.name,
@@ -88,6 +99,9 @@ export async function workflowRoutes(app: FastifyInstance): Promise<void> {
         JSON.stringify(req.body.nodes),
         JSON.stringify(req.body.edges),
         JSON.stringify(req.body.globals ?? {}),
+        req.body.errorStrategy ?? 'stop',
+        req.body.concurrencyLimit ?? 1,
+        triggerConfig,
         now,
         now,
       );
@@ -208,6 +222,10 @@ function deserializeWorkflow(row: Record<string, unknown>): Workflow {
         : (row.globals as Record<string, unknown>),
     errorStrategy: (row.error_strategy as Workflow['errorStrategy']) || 'stop',
     concurrencyLimit: (row.concurrency_limit as number) ?? 1,
+    triggerConfig:
+      typeof row.trigger_config === 'string' && row.trigger_config
+        ? JSON.parse(row.trigger_config as string)
+        : undefined,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
   };

@@ -56,7 +56,6 @@ export interface NodeExecutionContext {
   llm?: LLMClient;
 }
 
-// Lazy import to avoid circular dependency in type definition
 import type { LLMClient } from './llm.js';
 
 export interface NodeRunner {
