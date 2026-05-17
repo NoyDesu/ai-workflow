@@ -1,0 +1,18 @@
+{
+  "name": "ai-workflow-platform",
+  "private": true,
+  "workspaces": [
+    "packages/shared",
+    "packages/backend",
+    "packages/frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w @p1/backend\" \"npm run dev -w @p1/frontend\"",
+    "build": "npm run build -w @p1/shared && npm run build -w @p1/backend && npm run build -w @p1/frontend",
+    "typecheck": "npm run typecheck -w @p1/shared && npm run typecheck -w @p1/backend && npm run typecheck -w @p1/frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.6.0"
+  }
+}
